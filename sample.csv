@@ -1,0 +1,5 @@
+name,employees,country,industry,revenue
+Acme,120,US,Software,5000000
+Beta,12,US,Software,900000
+Cobalt,300,DE,Fintech,"20,000,000"
+Delta,,US,Retail,100

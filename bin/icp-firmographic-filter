@@ -1,0 +1,29 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../lib/icp_firmographic_filter'
+
+args = ARGV.dup
+if args.empty? || args.include?('-h') || args.include?('--help')
+  warn "usage: icp-firmographic-filter companies.csv [--employees 50-500] [--countries US,CA] [--industries 'Software,Fintech'] [--revenue-min 1000000]\n" \
+       "CSV columns: name plus the columns your rules use (employees, country, industry, revenue). More: https://www.onegtmlab.dev/glossary/firmographics"
+  exit 2
+end
+file = args.shift
+rules = IcpFirmographicFilter::Rules.new
+begin
+  until args.empty?
+    flag = args.shift
+    val = args.shift or abort "#{flag} needs a value"
+    case flag
+    when '--employees' then rules.employees = IcpFirmographicFilter.parse_range(val)
+    when '--countries' then rules.countries = IcpFirmographicFilter.parse_list(val)
+    when '--industries' then rules.industries = IcpFirmographicFilter.parse_list(val)
+    when '--revenue-min' then rules.revenue_min = Float(val)
+    else abort "unknown option #{flag}"
+    end
+  end
+  print IcpFirmographicFilter.render(IcpFirmographicFilter.from_csv(File.read(file), rules))
+rescue ArgumentError, Errno::ENOENT => e
+  abort "error: #{e.message}"
+end

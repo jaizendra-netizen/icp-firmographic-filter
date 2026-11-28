@@ -1,0 +1,10 @@
+{
+  "name": "icp-firmographic-filter",
+  "description": "Ruby CLI and library: check companies against firmographic rules (headcount, country, industry, revenue) and see why each fails, MIT",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}

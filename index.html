@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>icp-firmographic-filter | OneGTMLab</title>
+<meta name="description" content="Ruby CLI and library: check companies against firmographic rules (headcount, country, industry, revenue) and see why each fails, MIT">
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f23}pre{background:#f6f8fa;padding:1rem;overflow:auto}code{background:#f6f8fa;padding:.1em .3em}table{border-collapse:collapse}td,th{border:1px solid #d0d7de;padding:.3rem .6rem}</style>
+</head><body>
+<main>
+<h1 dir="auto">icp-firmographic-filter</h1>
+<p dir="auto">A small Ruby command-line tool and library that checks a list of companies against the firmographic rules of your ideal customer profile and says why<br>
+each company fails. Write the rules as a headcount range, allowed countries, allowed industries and a minimum revenue; every company comes back PASS or<br>
+FAIL with each broken rule named. A missing value counts as a failure ("employees missing"), so gaps in your data show up instead of passing silently.<br>
+Offline, deterministic. Background: <a href="https://www.onegtmlab.dev/glossary/firmographics">firmographics</a>.<br>
+Built by <a href="https://www.onegtmlab.dev/glossary/firmographics">OneGTMLab</a> (GTM engineering for B2B teams).</p>
+<h2 dir="auto">Install</h2>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">gem install icp-firmographic-filter</pre></div>
+<h2 dir="auto">Use</h2>
+<p dir="auto"><code class="notranslate">companies.csv</code> needs a <code class="notranslate">name</code> column plus the columns your rules use: <code class="notranslate">employees</code>, <code class="notranslate">country</code>, <code class="notranslate">industry</code>, <code class="notranslate">revenue</code>.</p>
+<div class="highlight highlight-source-csv" dir="auto"><pre class="notranslate"><span class="pl-en">name</span><span class="pl-k">,</span><span class="pl-en">employees</span><span class="pl-k">,</span><span class="pl-en">country</span><span class="pl-k">,</span><span class="pl-en">industry</span><span class="pl-k">,</span><span class="pl-en">revenue</span>
+<span class="pl-s">Acme</span><span class="pl-k">,</span><span class="pl-s">120</span><span class="pl-k">,</span><span class="pl-s">US</span><span class="pl-k">,</span><span class="pl-s">Software</span><span class="pl-k">,</span><span class="pl-s">5000000</span>
+<span class="pl-s">Beta</span><span class="pl-k">,</span><span class="pl-s">12</span><span class="pl-k">,</span><span class="pl-s">US</span><span class="pl-k">,</span><span class="pl-s">Software</span><span class="pl-k">,</span><span class="pl-s">900000</span>
+<span class="pl-s">Cobalt</span><span class="pl-k">,</span><span class="pl-s">300</span><span class="pl-k">,</span><span class="pl-s">DE</span><span class="pl-k">,</span><span class="pl-s">Fintech</span><span class="pl-k">,</span><span class="pl-s"><span class="pl-pds">"</span>20,000,000<span class="pl-pds">"</span></span>
+<span class="pl-s">Delta</span><span class="pl-k">,,</span><span class="pl-s">US</span><span class="pl-k">,</span><span class="pl-s">Retail</span><span class="pl-k">,</span><span class="pl-s">100</span></pre></div>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">icp-firmographic-filter companies.csv --employees 50-500 --countries US,CA --industries <span class="pl-s"><span class="pl-pds">"</span>Software,Fintech<span class="pl-pds">"</span></span> --revenue-min 1000000</pre></div>
+<pre class="notranslate"><code class="notranslate">Acme               PASS
+Beta               FAIL  employees 12 below 50; revenue 900000 below 1000000
+Cobalt             FAIL  country DE not allowed
+Delta              FAIL  employees missing; industry Retail not allowed; revenue 100 below 1000000
+1 of 4 pass
+</code></pre>
+<p dir="auto">Ranges: <code class="notranslate">50-500</code>, <code class="notranslate">50-</code> (50 or more) and <code class="notranslate">-500</code> (up to 500). Countries and industries are matched exactly, ignoring case, against the values in your CSV.<br>
+A rule you leave out is not checked. A bad option or a missing file stops with <code class="notranslate">error: ...</code> and exit code 1; no arguments prints usage and exits 2.</p>
+<h2 dir="auto">Test</h2>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">ruby test/run.rb</pre></div>
+<p dir="auto">MIT licence.</p>
+</main>
+<footer><p>Source: <a href="https://github.com/jaizendra-netizen/icp-firmographic-filter">github.com/jaizendra-netizen/icp-firmographic-filter</a>. Maintained by <a href="https://www.onegtmlab.dev">OneGTMLab</a>.</p></footer>
+</body></html>
